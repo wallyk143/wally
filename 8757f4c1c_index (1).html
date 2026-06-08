@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🧠 Brainrot Clicker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+:root{
+  --bg:#07070f;--panel:#0f0f1a;--border:#252535;
+  --c1:#ff00ff;--c2:#00ffff;--c3:#ffff00;--c4:#ff6600;--c5:#00ff88;--c6:#ff3366;
+  --text:#fff;--muted:#777;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 10% 30%,rgba(255,0,255,.09) 0,transparent 55%),
+  radial-gradient(ellipse at 85% 15%,rgba(0,255,255,.09) 0,transparent 55%),
+  radial-gradient(ellipse at 55% 85%,rgba(255,255,0,.06) 0,transparent 55%),
+  radial-gradient(ellipse at 70% 60%,rgba(255,102,0,.06) 0,transparent 45%);
+  pointer-events:none;z-index:0;animation:bgShift 12s ease-in-out infinite alternate}
+@keyframes bgShift{0%{opacity:1}50%{opacity:.6}100%{opacity:1}}
+
+/* ── LAYOUT ── */
+.game-container{display:grid;grid-template-columns:1fr 400px 360px;min-height:100vh;position:relative;z-index:1}
+
+/* ── LEFT ── */
+.left-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow:hidden}
+.title{font-family:'Bangers',cursive;font-size:3rem;letter-spacing:4px;background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3),var(--c4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 18px rgba(255,0,255,.6));animation:titlePulse 4s ease-in-out infinite;text-align:center}
+@keyframes titlePulse{0%,100%{filter:drop-shadow(0 0 18px rgba(255,0,255,.6))}50%{filter:drop-shadow(0 0 30px rgba(0,255,255,.9))}}
+.subtitle{font-size:.7rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.prestige-badge{display:none;background:linear-gradient(135deg,#ff6600,#ffcc00);border-radius:20px;padding:3px 14px;font-size:.75rem;font-weight:900;color:#000;margin-bottom:6px;letter-spacing:1px}
+.stats-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 20px;text-align:center;width:100%;max-width:290px;margin-bottom:10px;position:relative;overflow:hidden}
+.stats-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,0,255,.05),rgba(0,255,255,.05));pointer-events:none}
+.br-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+.br-count{font-family:'Bangers',cursive;font-size:2.2rem;color:var(--c3);letter-spacing:2px;line-height:1;text-shadow:0 0 20px rgba(255,255,0,.6)}
+.br-ps{font-size:.82rem;color:var(--c5);font-weight:700;margin-top:3px}
+.br-pc{font-size:.75rem;color:var(--c2);margin-top:2px}
+.br-total{font-size:.65rem;color:var(--muted);margin-top:4px}
+.br-ad{font-size:.7rem;color:#ffaa00;margin-top:4px;font-weight:700}
+
+/* ── CLICK BUTTON ── */
+.click-btn-wrap{position:relative;margin:8px 0}
+.click-btn{width:175px;height:175px;border-radius:50%;border:none;cursor:pointer;font-size:75px;display:flex;align-items:center;justify-content:center;user-select:none;transition:transform .08s,box-shadow .08s;animation:btnFloat 4s ease-in-out infinite;position:relative;overflow:hidden}
+.click-btn:active{transform:scale(.9)!important;animation:none}
+@keyframes btnFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* SKINS */
+.skin-default{background:radial-gradient(circle at 35% 35%,#3a003a,#0a000a);border:3px solid var(--c1);box-shadow:0 0 30px rgba(255,0,255,.5),0 0 60px rgba(255,0,255,.2),inset 0 0 30px rgba(255,0,255,.1)}
+.skin-rainbow{background:radial-gradient(circle at 35% 35%,#ff0000,#ff7700,#00ff00,#0000ff);border:3px solid #fff;box-shadow:0 0 30px #fff,0 0 60px rgba(255,255,255,.3);animation:btnFloat 4s ease-in-out infinite,rainbowSpin 3s linear infinite}
+@keyframes rainbowSpin{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+.skin-fire{background:radial-gradient(circle at 35% 35%,#ff6600,#ff0000,#800000);border:3px solid #ff6600;box-shadow:0 0 30px rgba(255,102,0,.8),0 0 60px rgba(255,0,0,.4)}
+.skin-ice{background:radial-gradient(circle at 35% 35%,#00aaff,#001133);border:3px solid #00eeff;box-shadow:0 0 30px rgba(0,238,255,.7),0 0 60px rgba(0,170,255,.3)}
+.skin-gold{background:radial-gradient(circle at 35% 35%,#ffcc00,#ff8800,#664400);border:3px solid #ffcc00;box-shadow:0 0 30px rgba(255,204,0,.9),0 0 60px rgba(255,136,0,.5)}
+.skin-void{background:radial-gradient(circle at 35% 35%,#110022,#000000);border:3px solid #6600ff;box-shadow:0 0 30px rgba(102,0,255,.7),0 0 60px rgba(102,0,255,.3),inset 0 0 40px rgba(102,0,255,.2)}
+.skin-matrix{background:radial-gradient(circle at 35% 35%,#003300,#000000);border:3px solid #00ff00;box-shadow:0 0 30px rgba(0,255,0,.7),0 0 60px rgba(0,255,0,.2)}
+.skin-nuke{background:radial-gradient(circle at 35% 35%,#ffff00,#ff8800,#000000);border:3px solid #ffff00;box-shadow:0 0 40px rgba(255,255,0,.9),0 0 80px rgba(255,136,0,.5)}
+
+.float-text{position:fixed;font-family:'Bangers',cursive;font-size:1.4rem;color:var(--c3);pointer-events:none;z-index:9999;text-shadow:0 0 10px rgba(255,255,0,.9);animation:floatUp .9s ease-out forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-75px) scale(1.4)}}
+.milestone-msg{font-size:.75rem;color:var(--c1);text-align:center;min-height:1.2em;margin-top:6px;font-weight:700;max-width:270px;animation:msgPop .3s ease}
+@keyframes msgPop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.prestige-btn{margin-top:10px;padding:8px 22px;background:linear-gradient(135deg,#ff6600,#ffcc00);color:#000;font-weight:900;font-size:.8rem;border:none;border-radius:20px;cursor:pointer;letter-spacing:1px;display:none;transition:transform .1s}
+.prestige-btn:hover{transform:scale(1.06)}
+.multi-prestige-info{font-size:.65rem;color:#ffaa00;margin-top:4px;display:none;text-align:center}
+
+/* ── MIDDLE ── */
+.middle-panel{border-right:1px solid var(--border);overflow-y:auto;padding:14px;padding-bottom:60px}
+.panel-title{font-family:'Bangers',cursive;font-size:1.6rem;letter-spacing:2px;text-align:center;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:10}
+.pt-shop{color:var(--c2)}.pt-right{color:var(--c3)}
+
+.shop-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:60px;padding:5px 4px;border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;cursor:pointer;font-size:.65rem;font-weight:700;letter-spacing:.5px;transition:all .2s;font-family:'Nunito',sans-serif}
+.tab-btn.active{background:var(--c1);border-color:var(--c1);color:#000}
+
+.buy-btns{display:flex;gap:4px;margin-bottom:10px}
+.buy-btn{flex:1;padding:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:6px;cursor:pointer;font-size:.7rem;font-weight:700;font-family:'Nunito',sans-serif;transition:all .2s}
+.buy-btn.active{background:var(--c2);border-color:var(--c2);color:#000}
+
+/* Generator */
+.shop-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:7px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;position:relative;overflow:hidden}
+.shop-item::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,0,255,.06),transparent);opacity:0;transition:opacity .2s}
+.shop-item:hover::after{opacity:1}
+.shop-item.can-afford{border-color:rgba(255,0,255,.5)}
+.shop-item:hover.can-afford{transform:translateX(3px);border-color:var(--c1)}
+.shop-item.cannot-afford{opacity:.45;cursor:not-allowed}
+.shop-item.locked{opacity:.3;cursor:not-allowed;filter:blur(0px)}
+.item-icon{font-size:1.9rem;min-width:42px;text-align:center}
+.item-info{flex:1}
+.item-name{font-weight:900;font-size:.88rem}
+.item-desc{font-size:.68rem;color:var(--muted);margin:2px 0}
+.item-cost{font-weight:900;font-size:.82rem;color:var(--c3)}
+.item-owned{background:rgba(255,0,255,.18);border-radius:8px;padding:4px 8px;font-size:.8rem;font-weight:900;color:var(--c1);min-width:30px;text-align:center}
+
+/* Upgrade */
+.upgrade-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;position:relative;overflow:hidden}
+.upgrade-item.can-afford{border-color:rgba(255,255,0,.5)}
+.upgrade-item:hover.can-afford{border-color:var(--c3);transform:translateX(3px)}
+.upgrade-item.cannot-afford{opacity:.45;cursor:not-allowed}
+.upgrade-item.purchased{display:none}
+.upgrade-item.locked-upg{opacity:.35;cursor:not-allowed;border-color:rgba(100,100,100,.3)}
+.upg-icon{font-size:1.45rem;min-width:34px;text-align:center}
+.upg-name{font-weight:900;font-size:.82rem}
+.upg-desc{font-size:.67rem;color:var(--muted)}
+.upg-cost{font-size:.78rem;font-weight:900;color:var(--c3);margin-left:auto;white-space:nowrap}
+.lock-icon{font-size:.9rem;margin-left:auto;opacity:.6}
+
+/* Skins */
+.skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skin-card{background:var(--panel);border:2px solid var(--border);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.skin-card:hover{transform:translateY(-2px);border-color:var(--c1)}
+.skin-card.active-skin{border-color:var(--c3);box-shadow:0 0 14px rgba(255,255,0,.4)}
+.skin-card.locked-skin{opacity:.4;cursor:not-allowed;filter:grayscale(80%)}
+.skin-preview{font-size:2.4rem;margin-bottom:4px}
+.skin-name{font-size:.72rem;font-weight:900}
+.skin-req{font-size:.6rem;color:var(--muted);margin-top:2px}
+.skin-owned-badge{position:absolute;top:4px;right:4px;background:var(--c5);color:#000;font-size:.55rem;font-weight:900;border-radius:6px;padding:1px 5px}
+
+/* Prestige Shop */
+.pshop-item{background:var(--panel);border:2px solid rgba(255,102,0,.4);border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px}
+.pshop-item:hover{border-color:var(--c4);transform:translateX(3px)}
+.pshop-item.cannot-afford-prestige{opacity:.4;cursor:not-allowed}
+.pshop-item.purchased-pshop{border-color:var(--c5);cursor:default;opacity:.7}
+.pshop-icon{font-size:1.8rem;min-width:40px;text-align:center}
+.pshop-name{font-weight:900;font-size:.88rem;color:#ffcc00}
+.pshop-desc{font-size:.68rem;color:var(--muted)}
+.pshop-cost{font-size:.8rem;font-weight:900;color:var(--c4);margin-left:auto;white-space:nowrap;text-align:right}
+
+/* Ads */
+.ad-zone{background:linear-gradient(135deg,rgba(255,170,0,.1),rgba(255,102,0,.1));border:1px solid rgba(255,170,0,.4);border-radius:12px;padding:12px;margin-bottom:8px;text-align:center}
+.ad-title{font-family:'Bangers',cursive;font-size:1.1rem;color:#ffaa00;letter-spacing:2px;margin-bottom:4px}
+.ad-btn{background:linear-gradient(135deg,#ff8800,#ffcc00);color:#000;font-weight:900;border:none;border-radius:20px;padding:7px 20px;cursor:pointer;font-size:.8rem;font-family:'Nunito',sans-serif;margin-top:6px;transition:transform .1s}
+.ad-btn:hover{transform:scale(1.05)}
+.ad-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ad-cooldown{font-size:.7rem;color:var(--muted);margin-top:4px}
+
+/* ── RIGHT ── */
+.right-panel{overflow-y:auto;padding:14px;padding-bottom:60px}
+.achievement-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:14px}
+.achievement{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:7px;text-align:center;opacity:.28;filter:grayscale(100%);transition:all .4s;cursor:help}
+.achievement.unlocked{opacity:1;filter:none;border-color:var(--c3);box-shadow:0 0 12px rgba(255,255,0,.25);animation:achievePop .5s ease}
+@keyframes achievePop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ach-icon{font-size:1.5rem}.ach-name{font-size:.58rem;font-weight:700;color:var(--muted);margin-top:2px}
+.achievement.unlocked .ach-name{color:var(--c3)}
+
+.stats-section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:11px}
+.stats-row{display:flex;justify-content:space-between;font-size:.72rem;padding:3px 0;border-bottom:1px solid var(--border)}
+.stats-row:last-child{border-bottom:none}
+.stats-row span:first-child{color:var(--muted)}
+.stats-row span:last-child{font-weight:700;color:var(--c2)}
+
+/* Progress */
+.prog-label{font-size:.67rem;display:flex;justify-content:space-between;color:var(--muted);margin-bottom:2px}
+.prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+
+.section-divider{text-align:center;font-size:.6rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin:10px 0 8px}
+
+/* Popups */
+.event-popup{position:fixed;top:20px;right:20px;background:var(--panel);border:2px solid var(--c1);border-radius:14px;padding:13px 16px;max-width:250px;z-index:1000;box-shadow:0 0 30px rgba(255,0,255,.5);animation:popIn .3s ease;cursor:pointer}
+@keyframes popIn{0%{transform:translateX(300px);opacity:0}100%{transform:translateX(0);opacity:1}}
+.event-popup.slide-out{animation:popOut .3s ease forwards}
+@keyframes popOut{0%{transform:translateX(0);opacity:1}100%{transform:translateX(300px);opacity:0}}
+.ev-title{font-weight:900;font-size:.88rem;color:var(--c1)}
+.ev-desc{font-size:.72rem;color:var(--muted);margin-top:3px}
+
+.achieve-toast{position:fixed;bottom:54px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#1a1a00,#2a2800);border:2px solid var(--c3);border-radius:40px;padding:9px 22px;font-size:.82rem;font-weight:900;color:var(--c3);z-index:1000;box-shadow:0 0 20px rgba(255,255,0,.4);transition:transform .4s ease;pointer-events:none}
+.achieve-toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Ticker */
+.news-ticker{background:rgba(255,0,255,.1);border-top:1px solid var(--c1);padding:5px 0;overflow:hidden;position:fixed;bottom:0;left:0;right:0;z-index:100}
+.ticker-inner{white-space:nowrap;display:inline-block;animation:ticker 50s linear infinite;font-size:.72rem;color:var(--c1);font-weight:700}
+@keyframes ticker{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+
+/* PayPal / P2W */
+.p2w-item{background:var(--panel);border:2px solid rgba(0,112,201,.5);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.p2w-item .p2w-info{flex:1}
+.p2w-name{font-weight:900;font-size:.88rem;color:#4fc3f7}
+.p2w-desc{font-size:.68rem;color:var(--muted);margin:2px 0}
+.p2w-price{font-size:.82rem;font-weight:900;color:#00d4aa}
+.paypal-btn{background:linear-gradient(135deg,#003087,#009cde);color:#fff;border:none;border-radius:20px;padding:7px 16px;cursor:pointer;font-size:.75rem;font-weight:900;font-family:'Nunito',sans-serif;transition:transform .1s;white-space:nowrap}
+.paypal-btn:hover{transform:scale(1.05)}
+.p2w-owned-badge{background:var(--c5);color:#000;font-size:.6rem;font-weight:900;border-radius:6px;padding:2px 7px;white-space:nowrap}
+
+/* Colorful extras */
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--c1),var(--c2));border-radius:2px}
+
+.rainbow-text{background:linear-gradient(90deg,#ff0000,#ff7700,#ffff00,#00ff00,#0000ff,#ff00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900}
+
+/* Glitch */
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;font-family:'Bangers',cursive;font-size:3rem;letter-spacing:4px}
+.glitch::before{color:var(--c2);animation:g1 4s infinite;clip-path:polygon(0 0,100% 0,100% 35%,0 35%)}
+.glitch::after{color:var(--c6);animation:g2 4s infinite;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%)}
+@keyframes g1{0%,94%,100%{transform:translate(0);opacity:0}95%{transform:translate(-3px,2px);opacity:.8}96%{transform:translate(3px,-2px);opacity:.8}97%{transform:translate(0);opacity:0}}
+@keyframes g2{0%,93%,100%{transform:translate(0);opacity:0}94%{transform:translate(3px,2px);opacity:.8}95%{transform:translate(-3px,-2px);opacity:.8}96%{transform:translate(0);opacity:0}}
+
+@media(max-width:900px){.game-container{grid-template-columns:1fr}.left-panel{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--border)}.middle-panel{border-right:none}}
+
+/* ── MUSIC PLAYER ── */
+.music-player{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,rgba(10,5,20,.97),rgba(20,10,35,.97));
+  border:1.5px solid var(--c1);border-radius:50px;
+  padding:8px 18px;display:flex;align-items:center;gap:12px;
+  z-index:200;box-shadow:0 0 24px rgba(255,0,255,.35),0 0 50px rgba(0,255,255,.15);
+  min-width:420px;max-width:94vw;backdrop-filter:blur(12px);
+  transition:all .3s;
+}
+.music-player.hidden{transform:translateX(-50%) translateY(120px);opacity:0;pointer-events:none}
+.mp-toggle-btn{
+  position:fixed;bottom:54px;right:16px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  border:none;border-radius:50%;width:38px;height:38px;
+  cursor:pointer;font-size:1.1rem;z-index:201;
+  box-shadow:0 0 14px rgba(255,0,255,.5);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s;
+}
+.mp-toggle-btn:hover{transform:scale(1.15)}
+.mp-art{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;flex-shrink:0;
+  animation:mpSpin 4s linear infinite paused;
+  border:2px solid var(--c1);
+}
+.mp-art.playing{animation-play-state:running}
+@keyframes mpSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.mp-info{flex:1;min-width:0}
+.mp-track{font-weight:900;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c3)}
+.mp-genre{font-size:.6rem;color:var(--muted);margin-top:1px}
+.mp-controls{display:flex;align-items:center;gap:6px}
+.mp-ctrl-btn{
+  background:none;border:none;color:var(--text);cursor:pointer;
+  font-size:1rem;padding:3px;transition:all .15s;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.mp-ctrl-btn:hover{color:var(--c1);transform:scale(1.2)}
+.mp-play-btn{
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  border:none;border-radius:50%;width:30px;height:30px;
+  cursor:pointer;font-size:.9rem;color:#000;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s;box-shadow:0 0 10px rgba(255,0,255,.4);
+}
+.mp-play-btn:hover{transform:scale(1.12)}
+.mp-vol{display:flex;align-items:center;gap:5px}
+.mp-vol-icon{font-size:.85rem;cursor:pointer}
+.mp-vol-slider{
+  -webkit-appearance:none;width:60px;height:3px;
+  border-radius:2px;background:var(--border);outline:none;cursor:pointer;
+}
+.mp-vol-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+  background:var(--c1);cursor:pointer;
+}
+.mp-progress-wrap{position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 50px 50px;overflow:hidden;cursor:pointer}
+.mp-progress-bg{width:100%;height:100%;background:rgba(255,255,255,.08)}
+.mp-progress-fill{height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));width:0%;transition:width .5s linear}
+.mp-genre-picker{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,rgba(10,5,20,.97),rgba(20,10,35,.97));
+  border:1.5px solid var(--c2);border-radius:16px;padding:12px;
+  z-index:200;display:none;min-width:340px;
+  box-shadow:0 0 20px rgba(0,255,255,.3);backdrop-filter:blur(12px);
+}
+.mp-genre-picker.visible{display:block}
+.mp-genre-title{font-family:'Bangers',cursive;font-size:1.1rem;color:var(--c2);letter-spacing:2px;margin-bottom:8px;text-align:center}
+.mp-genre-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.mp-genre-card{
+  background:var(--panel);border:1.5px solid var(--border);border-radius:10px;
+  padding:8px 4px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.mp-genre-card:hover{border-color:var(--c1);transform:translateY(-2px)}
+.mp-genre-card.active-genre{border-color:var(--c3);background:rgba(255,255,0,.08);box-shadow:0 0 10px rgba(255,255,0,.2)}
+.mp-genre-icon{font-size:1.5rem}
+.mp-genre-name{font-size:.65rem;font-weight:900;margin-top:3px;color:var(--text)}
+
+</style>
+</head>
+<body>
+<div class="game-container">
+
+<!-- ══════════ LEFT ══════════ -->
+<div class="left-panel">
+  <div class="title glitch" data-text="BRAINROT">BRAINROT</div>
+  <div class="subtitle">C L I C K E R &nbsp; v2</div>
+  <div class="prestige-badge" id="prestige-badge">⭐ PRESTIGE x<span id="prestige-level">0</span> &nbsp;|&nbsp; x<span id="prestige-mult">1</span> boost</div>
+  <div class="stats-box">
+    <div class="br-label">brainrot</div>
+    <div class="br-count" id="br-display">0</div>
+    <div class="br-ps" id="br-ps">+0/sec</div>
+    <div class="br-pc" id="br-pc">+1 per click</div>
+    <div class="br-total" id="br-total">Total: 0</div>
+    <div class="br-ad" id="br-ad-income" style="display:none">💰 Ad income: +0/hr</div>
+  </div>
+  <div class="click-btn-wrap">
+    <button class="click-btn skin-default" id="click-btn" onclick="handleClick(event)">🧠</button>
+  </div>
+  <div class="milestone-msg" id="msg">Click to begin your descent...</div>
+  <button class="prestige-btn" id="prestige-btn" onclick="doPrestige()">⭐ PRESTIGE!</button>
+  <div class="multi-prestige-info" id="multi-prestige-info"></div>
+</div>
+
+<!-- ══════════ MIDDLE ══════════ -->
+<div class="middle-panel">
+  <div class="panel-title pt-shop">🛒 SHOP</div>
+  <div class="shop-tabs">
+    <button class="tab-btn active" onclick="switchTab('gens')">GENERATORS</button>
+    <button class="tab-btn" onclick="switchTab('upgs')">UPGRADES</button>
+    <button class="tab-btn" onclick="switchTab('skins')">SKINS</button>
+    <button class="tab-btn" onclick="switchTab('ads')">ADS 💰</button>
+    <button class="tab-btn" onclick="switchTab('p2w')">P2W 💳</button>
+    <button class="tab-btn" onclick="switchTab('pshop')">⭐ PRESTIGE</button>
+  </div>
+
+  <!-- GENERATORS -->
+  <div id="tab-gens">
+    <div class="buy-btns">
+      <button class="buy-btn active" onclick="setBuy(1)">x1</button>
+      <button class="buy-btn" onclick="setBuy(10)">x10</button>
+      <button class="buy-btn" onclick="setBuy(100)">x100</button>
+      <button class="buy-btn" onclick="setBuy('max')">MAX</button>
+    </div>
+    <div id="gen-list"></div>
+  </div>
+
+  <!-- UPGRADES -->
+  <div id="tab-upgs" style="display:none">
+    <div style="font-size:.68rem;color:var(--muted);margin-bottom:8px;text-align:center">🔒 Upgrades unlock in order. Buy the previous one first!</div>
+    <div id="upg-list"></div>
+  </div>
+
+  <!-- SKINS -->
+  <div id="tab-skins" style="display:none">
+    <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px;text-align:center">Pick a skin for your click button! Some require milestones.</div>
+    <div class="skin-grid" id="skin-grid"></div>
+  </div>
+
+  <!-- ADS -->
+  <div id="tab-ads" style="display:none">
+    <div class="ad-zone">
+      <div class="ad-title">📺 WATCH ADS FOR BRAINROT</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">Each ad gives you a brainrot boost! More ads = permanent passive income.</div>
+      <div id="ad-list"></div>
+    </div>
+    <div class="section-divider">— AD INCOME —</div>
+    <div class="stats-section" id="ad-stats-section">
+      <div class="stats-row"><span>Ads Watched</span><span id="stat-ads">0</span></div>
+      <div class="stats-row"><span>Ad Income/hr</span><span id="stat-ad-income">0</span></div>
+      <div class="stats-row"><span>Total from Ads</span><span id="stat-ad-total">0</span></div>
+    </div>
+  </div>
+
+  <!-- P2W -->
+  <div id="tab-p2w" style="display:none">
+    <div style="font-size:.72rem;color:#4fc3f7;margin-bottom:10px;text-align:center;background:rgba(0,112,201,.1);padding:8px;border-radius:8px">
+      💳 <strong>Pay-to-Win Shop</strong> — Real money, real power.<br>
+      <span style="color:var(--muted)">Integration via PayPal — see tutorial below.</span>
+    </div>
+    <div id="p2w-list"></div>
+    <div class="section-divider">— PAYPAL TUTORIAL —</div>
+    <div style="background:var(--panel);border:1px solid rgba(0,112,201,.4);border-radius:12px;padding:14px;font-size:.72rem;line-height:1.7;color:var(--muted)">
+      <div style="color:#4fc3f7;font-weight:900;font-size:.85rem;margin-bottom:8px">🏦 How to Add Real PayPal Payments:</div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">1.</span> Go to <strong style="color:#fff">developer.paypal.com</strong> and create an app to get your <strong style="color:#fff">Client ID</strong>.</div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">2.</span> Add the PayPal JS SDK to your HTML: <code style="background:#0a0a0f;padding:2px 6px;border-radius:4px;color:var(--c2)">&lt;script src="https://www.paypal.com/sdk/js?client-id=YOUR_ID"&gt;</code></div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">3.</span> Create a PayPal Button div: <code style="background:#0a0a0f;padding:2px 6px;border-radius:4px;color:var(--c2)">&lt;div id="paypal-button-container"&gt;&lt;/div&gt;</code></div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">4.</span> In JS: <code style="background:#0a0a0f;padding:2px 6px;border-radius:4px;color:var(--c2)">paypal.Buttons({createOrder, onApprove}).render('#paypal-button-container')</code></div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">5.</span> In <code>onApprove</code>, unlock the purchased item in your game state and save to localStorage.</div>
+      <div style="margin-bottom:6px"><span style="color:var(--c3)">6.</span> For real transactions use a backend to verify payments — never trust only the frontend!</div>
+      <div style="margin-top:10px;color:#ffaa00;font-weight:900">⚠️ Currently these buttons are in DEMO mode — no real charges. Tell me and I'll wire up your PayPal Client ID!</div>
+    </div>
+  </div>
+
+  <!-- PRESTIGE SHOP -->
+  <div id="tab-pshop" style="display:none">
+    <div style="font-size:.72rem;color:#ffaa00;margin-bottom:10px;text-align:center;background:rgba(255,102,0,.1);padding:8px;border-radius:8px">
+      ⭐ Spend <strong>Prestige Points</strong> on permanent upgrades!<br>
+      <span style="color:var(--muted)">You have <strong id="pp-display" style="color:#ffcc00">0</strong> prestige points.</span>
+    </div>
+    <div id="pshop-list"></div>
+  </div>
+</div>
+
+<!-- ══════════ RIGHT ══════════ -->
+<div class="right-panel">
+  <div class="panel-title pt-right">🏆 ACHIEVEMENTS</div>
+  <div class="achievement-grid" id="ach-grid"></div>
+
+  <div class="section-divider">— STATS —</div>
+  <div class="stats-section">
+    <div class="stats-row"><span>Brainrot</span><span id="s-br">0</span></div>
+    <div class="stats-row"><span>Total Earned</span><span id="s-total">0</span></div>
+    <div class="stats-row"><span>Per Second</span><span id="s-ps">0</span></div>
+    <div class="stats-row"><span>Per Click</span><span id="s-pc">1</span></div>
+    <div class="stats-row"><span>Total Clicks</span><span id="s-clicks">0</span></div>
+    <div class="stats-row"><span>Prestiges</span><span id="s-pres">0</span></div>
+    <div class="stats-row"><span>Prestige Points</span><span id="s-pp">0</span></div>
+    <div class="stats-row"><span>Prestige Mult</span><span id="s-pmult">x1</span></div>
+    <div class="stats-row"><span>Ads Watched</span><span id="s-ads">0</span></div>
+    <div class="stats-row"><span>Time Played</span><span id="s-time">0s</span></div>
+  </div>
+
+  <div class="section-divider">— MILESTONES —</div>
+  <div id="prog-section"></div>
+
+  <div class="section-divider">— PRESTIGE HISTORY —</div>
+  <div id="prestige-history" style="font-size:.68rem;color:var(--muted);text-align:center;min-height:30px"></div>
+
+  <div style="text-align:center;margin-top:14px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+    <button onclick="saveGame()" style="background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.72rem;font-family:'Nunito',sans-serif">💾 Save</button>
+    <button onclick="exportSave()" style="background:var(--panel);border:1px solid var(--c2);color:var(--c2);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.72rem;font-family:'Nunito',sans-serif">📤 Export</button>
+    <button onclick="importSave()" style="background:var(--panel);border:1px solid var(--c3);color:var(--c3);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.72rem;font-family:'Nunito',sans-serif">📥 Import</button>
+    <button onclick="confirmReset()" style="background:var(--panel);border:1px solid var(--c6);color:var(--c6);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.72rem;font-family:'Nunito',sans-serif">🗑 Reset</button>
+  </div>
+</div>
+</div>
+
+
+<!-- MUSIC PLAYER -->
+<button class="mp-toggle-btn" id="mp-toggle" onclick="toggleMusicPlayer()" title="Music Player">🎵</button>
+
+<div class="music-player hidden" id="music-player">
+  <div class="mp-art" id="mp-art">🎵</div>
+  <div class="mp-info">
+    <div class="mp-track" id="mp-track-name">Select a genre to start</div>
+    <div class="mp-genre" id="mp-genre-name">No genre selected</div>
+  </div>
+  <div class="mp-controls">
+    <button class="mp-ctrl-btn" onclick="prevTrack()" title="Previous">⏮</button>
+    <button class="mp-play-btn" id="mp-play-btn" onclick="togglePlay()">▶</button>
+    <button class="mp-ctrl-btn" onclick="nextTrack()" title="Next">⏭</button>
+    <button class="mp-ctrl-btn" onclick="openGenrePicker()" title="Genre" style="font-size:.75rem;color:var(--c2);font-weight:900">🎼</button>
+  </div>
+  <div class="mp-vol">
+    <span class="mp-vol-icon" onclick="toggleMute()">🔊</span>
+    <input class="mp-vol-slider" type="range" min="0" max="100" value="70" oninput="setVol(this.value)" id="mp-vol">
+  </div>
+  <div class="mp-progress-wrap" onclick="seekTrack(event)">
+    <div class="mp-progress-bg"></div>
+    <div class="mp-progress-fill" id="mp-progress"></div>
+  </div>
+</div>
+
+<div class="mp-genre-picker" id="mp-genre-picker">
+  <div class="mp-genre-title">🎵 PICK YOUR VIBE</div>
+  <div class="mp-genre-grid" id="mp-genre-grid"></div>
+</div>
+
+<div class="news-ticker"><span class="ticker-inner" id="ticker"></span></div>
+<div class="achieve-toast" id="toast">🏆 Achievement!</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+
+const GENS = [
+  {id:'goblin',   icon:'🧍', name:'Dopamine Goblin',      desc:'Barely functions. Produces chaos.',       base:15,       ps:0.1},
+  {id:'tiktok',   icon:'📱', name:'TikTok Zombie',         desc:'Permanently in scroll mode.',             base:160,      ps:0.8},
+  {id:'ipad',     icon:'🎧', name:'iPad Kid',               desc:'Unharnessed tablet energy.',              base:1800,     ps:6},
+  {id:'shorts',   icon:'📺', name:'YouTube Shorts Farm',    desc:'60 seconds of nothing, looped forever.', base:20000,    ps:30},
+  {id:'streamer', icon:'🎮', name:'Twitch Streamer',        desc:'Chat is going insane 24/7.',              base:'220000', ps:150},
+  {id:'bot',      icon:'🤖', name:'AI Meme Bot',            desc:'Generates 1000 memes/sec. All bad.',     base:2400000,  ps:800},
+  {id:'skibidi',  icon:'🚽', name:'Skibidi Reactor',        desc:'Sigma energy harnessed as fuel.',         base:26000000, ps:4000},
+  {id:'factory',  icon:'🏭', name:'Brain Factory',          desc:'Converts gray matter into content.',      base:310000000,ps:20000},
+  {id:'server',   icon:'💾', name:'Brainrot Server',        desc:'Entire data centers of nonsense.',        base:3.8e9,    ps:100000},
+  {id:'portal',   icon:'🌀', name:'Internet Portal',        desc:'Opens to the bad timeline.',               base:5.5e10,   ps:500000},
+  {id:'singularity',icon:'🌌',name:'Brainrot Singularity', desc:'Reality itself becomes cringe.',           base:8e11,     ps:3000000},
+  {id:'blackhole',icon:'⚫', name:'Cringe Black Hole',      desc:'Consumes sanity across dimensions.',      base:1.2e13,   ps:20000000},
+  {id:'universe', icon:'🪐', name:'Brainrot Universe',      desc:'An entire universe of nothing useful.',   base:2e14,     ps:150000000},
+];
+
+// Upgrades — ordered chain. 'prev' = previous upgrade id required to be bought first
+const UPGS = [
+  // Click chain
+  {id:'c1',  prev:null,  icon:'👆', name:'Double Tap',          desc:'x2 per click',           cost:120,        type:'click',mult:2},
+  {id:'c2',  prev:'c1',  icon:'✋', name:'Hyper Click',          desc:'x3 per click',           cost:3000,       type:'click',mult:3},
+  {id:'c3',  prev:'c2',  icon:'🤜', name:'Skull Punch',          desc:'x5 per click',           cost:50000,      type:'click',mult:5},
+  {id:'c4',  prev:'c3',  icon:'💥', name:'Brainblast',           desc:'x10 per click',          cost:2000000,    type:'click',mult:10},
+  {id:'c5',  prev:'c4',  icon:'⚡', name:'Lightning Fingers',    desc:'x20 per click',          cost:100000000,  type:'click',mult:20},
+  {id:'c6',  prev:'c5',  icon:'🌩', name:'God Hand',             desc:'x50 per click',          cost:5e9,        type:'click',mult:50},
+  {id:'c7',  prev:'c6',  icon:'💀', name:'No Thoughts Only Click',desc:'x100 per click',        cost:5e11,       type:'click',mult:100},
+
+  // Goblin chain
+  {id:'g1',  prev:null,  icon:'🧍', name:'NPCs Work Harder',     desc:'Goblins x2',             cost:400,        type:'gen',gen:'goblin',mult:2},
+  {id:'g2',  prev:'g1',  icon:'🧍', name:'NPC Overdrive',         desc:'Goblins x4',             cost:20000,      type:'gen',gen:'goblin',mult:4},
+  {id:'g3',  prev:'g2',  icon:'🧍', name:'NPC Horde',             desc:'Goblins x8',             cost:1000000,    type:'gen',gen:'goblin',mult:8},
+
+  // TikTok chain
+  {id:'t1',  prev:'g1',  icon:'📱', name:'Infinite Scroll',       desc:'TikTok Zombies x2',      cost:8000,       type:'gen',gen:'tiktok',mult:2},
+  {id:'t2',  prev:'t1',  icon:'📱', name:'FYP Hyperdrive',         desc:'TikTok Zombies x4',      cost:400000,     type:'gen',gen:'tiktok',mult:4},
+  {id:'t3',  prev:'t2',  icon:'📱', name:'Algorithm God',          desc:'TikTok Zombies x8',      cost:20000000,   type:'gen',gen:'tiktok',mult:8},
+
+  // iPad chain
+  {id:'i1',  prev:'t1',  icon:'🎧', name:'Screen Time Unlimited', desc:'iPad Kids x2',            cost:90000,      type:'gen',gen:'ipad',mult:2},
+  {id:'i2',  prev:'i1',  icon:'🎧', name:'Parental Controls Off', desc:'iPad Kids x4',            cost:5000000,    type:'gen',gen:'ipad',mult:4},
+  {id:'i3',  prev:'i2',  icon:'🎧', name:'iPad Army',             desc:'iPad Kids x8',            cost:300000000,  type:'gen',gen:'ipad',mult:8},
+
+  // Shorts chain
+  {id:'s1',  prev:'i1',  icon:'📺', name:'Autoplay On',           desc:'Shorts Farm x2',          cost:2000000,    type:'gen',gen:'shorts',mult:2},
+  {id:'s2',  prev:'s1',  icon:'📺', name:'60s Infinity',          desc:'Shorts Farm x5',          cost:150000000,  type:'gen',gen:'shorts',mult:5},
+
+  // Streamer chain
+  {id:'str1',prev:'s1',  icon:'🎮', name:'Sub Train',             desc:'Streamers x2',            cost:20000000,   type:'gen',gen:'streamer',mult:2},
+  {id:'str2',prev:'str1',icon:'🎮', name:'Clip It',               desc:'Streamers x4',            cost:1000000000, type:'gen',gen:'streamer',mult:4},
+
+  // Bot chain
+  {id:'b1',  prev:'str1',icon:'🤖', name:'Better Algorithms',      desc:'AI Bots x2',              cost:200000000,  type:'gen',gen:'bot',mult:2},
+  {id:'b2',  prev:'b1',  icon:'🤖', name:'GPT-Infinity',           desc:'AI Bots x5',              cost:1.5e10,     type:'gen',gen:'bot',mult:5},
+
+  // Skibidi chain
+  {id:'sk1', prev:'b1',  icon:'🚽', name:'Rizz Amplifier',         desc:'Skibidi x2',              cost:2e9,        type:'gen',gen:'skibidi',mult:2},
+  {id:'sk2', prev:'sk1', icon:'🚽', name:'Ohio Boost',             desc:'Skibidi x5',              cost:1.5e11,     type:'gen',gen:'skibidi',mult:5},
+
+  // All chains
+  {id:'a1',  prev:'g2',  icon:'⚡', name:'Gen Alpha Overdrive',    desc:'All generators x1.5',     cost:5000000,    type:'all',mult:1.5},
+  {id:'a2',  prev:'a1',  icon:'🔥', name:'Absolute Brainrot',      desc:'All generators x2',       cost:500000000,  type:'all',mult:2},
+  {id:'a3',  prev:'a2',  icon:'🌈', name:'Rainbow Brain',           desc:'All generators x3',       cost:5e10,       type:'all',mult:3},
+  {id:'a4',  prev:'a3',  icon:'💫', name:'Cosmic Cringe',           desc:'All generators x5',       cost:5e12,       type:'all',mult:5},
+  {id:'a5',  prev:'a4',  icon:'🌌', name:'Brainrot Transcendence',  desc:'All generators x10',      cost:5e14,       type:'all',mult:10},
+
+  // Idle chains
+  {id:'id1', prev:'t2',  icon:'⏰', name:'Lazy Mode',              desc:'Gain 1% of PS per click extra',  cost:10000000,  type:'idle',pct:0.01},
+  {id:'id2', prev:'id1', icon:'😴', name:'AFK Master',             desc:'Gain 5% of PS per click extra',  cost:1e9,       type:'idle',pct:0.05},
+  {id:'id3', prev:'id2', icon:'🛋', name:'Comatose',               desc:'Gain 10% of PS per click extra', cost:1e11,      type:'idle',pct:0.1},
+
+  // Lucky
+  {id:'l1',  prev:'c3',  icon:'🍀', name:'Lucky Click',            desc:'1% chance: x100 click',   cost:50000000,   type:'lucky',chance:0.01,mult:100},
+  {id:'l2',  prev:'l1',  icon:'🌟', name:'Mega Lucky',             desc:'2% chance: x1000 click',  cost:5e9,        type:'lucky',chance:0.02,mult:1000},
+];
+
+const SKINS = [
+  {id:'default', icon:'🧠', name:'Default',    cls:'skin-default', req:null,       reqLabel:'Default'},
+  {id:'fire',    icon:'🔥', name:'Fire Brain', cls:'skin-fire',    req:()=>G.totalEarned>=1e6, reqLabel:'1M brainrot'},
+  {id:'ice',     icon:'❄️', name:'Ice Brain',  cls:'skin-ice',     req:()=>G.totalEarned>=1e8, reqLabel:'100M brainrot'},
+  {id:'gold',    icon:'⭐', name:'Gold Brain', cls:'skin-gold',    req:()=>G.prestiges>=1,     reqLabel:'Prestige once'},
+  {id:'rainbow', icon:'🌈', name:'Rainbow',    cls:'skin-rainbow', req:()=>G.totalEarned>=1e10,reqLabel:'10B brainrot'},
+  {id:'void',    icon:'🌑', name:'Void',       cls:'skin-void',    req:()=>G.prestiges>=3,     reqLabel:'3 Prestiges'},
+  {id:'matrix',  icon:'💻', name:'Matrix',     cls:'skin-matrix',  req:()=>G.clicks>=10000,    reqLabel:'10K clicks'},
+  {id:'nuke',    icon:'💥', name:'Nuclear',    cls:'skin-nuke',    req:()=>G.prestiges>=5,     reqLabel:'5 Prestiges'},
+];
+
+const ADS = [
+  {id:'ad1', name:'💊 Vitamin Ad',         desc:'Watch a 15s ad',  cooldown:60,   reward:()=>G.brainrot*0.1+1000,       rewardLabel:'+10% current brainrot',  passiveIncome:50},
+  {id:'ad2', name:'📱 App Install Ad',     desc:'Watch a 30s ad',  cooldown:120,  reward:()=>G.perSecond*30,            rewardLabel:'+30 seconds of production', passiveIncome:200},
+  {id:'ad3', name:'🎮 Mobile Game Ad',     desc:'Watch a 60s ad',  cooldown:300,  reward:()=>G.perSecond*120,           rewardLabel:'+2 minutes of production',  passiveIncome:1000},
+  {id:'ad4', name:'🏦 Crypto Scam Ad',     desc:'Watch a 2min ad', cooldown:600,  reward:()=>G.totalEarned*0.01,        rewardLabel:'+1% of total earned',    passiveIncome:5000},
+  {id:'ad5', name:'🧠 Brainrot Sponsor',   desc:'Watch a 5min ad', cooldown:1800, reward:()=>G.perSecond*600+G.totalEarned*0.05, rewardLabel:'MEGA reward',   passiveIncome:20000},
+];
+
+const P2W = [
+  {id:'p1', name:'🚀 Starter Pack',    desc:'x2 all production forever',          price:'$1.99',  mult_all:2,   click_mult:2},
+  {id:'p2', name:'💎 Diamond Brain',   desc:'x5 all production + unlock Gold skin',price:'$4.99',  mult_all:5,   click_mult:5,  unlockSkin:'gold'},
+  {id:'p3', name:'👑 Galaxy Pack',     desc:'x10 all + x50 per click',             price:'$9.99',  mult_all:10,  click_mult:50},
+  {id:'p4', name:'⚡ Omega Bundle',    desc:'x50 all + x200 per click + 10 PP',    price:'$19.99', mult_all:50,  click_mult:200, bonusPP:10},
+  {id:'p5', name:'🌌 Singularity Pack',desc:'x1000 everything + 100 PP',           price:'$49.99', mult_all:1000,click_mult:1000,bonusPP:100},
+];
+
+const PSHOP = [
+  {id:'ps1',  icon:'⚡', name:'Faster Start',        desc:'Start each prestige with 10 free Goblins',   cost:1,  type:'start_gens',    val:10},
+  {id:'ps2',  icon:'💰', name:'Richer Reset',         desc:'Keep 1% of brainrot on prestige',           cost:2,  type:'keep_br',       val:0.01},
+  {id:'ps3',  icon:'🔥', name:'Click Mastery',        desc:'Permanent +x2 click multiplier',            cost:2,  type:'click',         val:2},
+  {id:'ps4',  icon:'🌟', name:'Star Power',           desc:'All generators permanent x1.5',             cost:3,  type:'all',           val:1.5},
+  {id:'ps5',  icon:'💎', name:'Diamond Hands',        desc:'Permanent +x3 click multiplier',            cost:4,  type:'click',         val:3},
+  {id:'ps6',  icon:'🚀', name:'Turbo Generators',     desc:'All generators permanent x2',               cost:5,  type:'all',           val:2},
+  {id:'ps7',  icon:'🧠', name:'Big Brain',            desc:'Permanent +x5 click multiplier',            cost:7,  type:'click',         val:5},
+  {id:'ps8',  icon:'👑', name:'Ruler of Brainrot',    desc:'All generators permanent x5',               cost:10, type:'all',           val:5},
+  {id:'ps9',  icon:'🌌', name:'Cosmic Brain',         desc:'All generators permanent x10',              cost:20, type:'all',           val:10},
+  {id:'ps10', icon:'☄️', name:'Omega Click',          desc:'Permanent +x100 click multiplier',          cost:25, type:'click',         val:100},
+];
+
+const ACHIEVEMENTS = [
+  {id:'a1',  icon:'👆', name:'First Click',       check:()=>G.clicks>=1},
+  {id:'a2',  icon:'🖱️', name:'Clicky Boi',        check:()=>G.clicks>=100},
+  {id:'a3',  icon:'🤖', name:'Robot Hands',        check:()=>G.clicks>=1000},
+  {id:'a4',  icon:'💀', name:'No Life',            check:()=>G.clicks>=10000},
+  {id:'a5',  icon:'🤯', name:'Wrist Destroyer',    check:()=>G.clicks>=100000},
+  {id:'a6',  icon:'🧠', name:'First Braincell Lost',check:()=>G.totalEarned>=100},
+  {id:'a7',  icon:'📱', name:'Chronically Online', check:()=>G.totalEarned>=10000},
+  {id:'a8',  icon:'🔥', name:'Brainrotted',        check:()=>G.totalEarned>=1e6},
+  {id:'a9',  icon:'💫', name:'No Thoughts',        check:()=>G.totalEarned>=1e9},
+  {id:'a10', icon:'🌌', name:'Brainrot God',       check:()=>G.totalEarned>=1e12},
+  {id:'a11', icon:'🪐', name:'Infinite Void',      check:()=>G.totalEarned>=1e15},
+  {id:'a12', icon:'🧍', name:'Hired a Goblin',     check:()=>genOwned('goblin')>=1},
+  {id:'a13', icon:'🏘️', name:'Goblin Town',        check:()=>totalGens()>=10},
+  {id:'a14', icon:'🏙️', name:'Brainrot Empire',   check:()=>totalGens()>=100},
+  {id:'a15', icon:'🌆', name:'Mega Empire',        check:()=>totalGens()>=1000},
+  {id:'a16', icon:'⚡', name:'Passive Income',     check:()=>G.perSecond>=100},
+  {id:'a17', icon:'🚀', name:'Brainrot Factory',   check:()=>G.perSecond>=10000},
+  {id:'a18', icon:'💎', name:'Brainrot Tycoon',    check:()=>G.perSecond>=1e6},
+  {id:'a19', icon:'⭐', name:'Rebirth',            check:()=>G.prestiges>=1},
+  {id:'a20', icon:'🌟', name:'Prestige Addict',    check:()=>G.prestiges>=5},
+  {id:'a21', icon:'☄️', name:'Prestige God',       check:()=>G.prestiges>=10},
+  {id:'a22', icon:'🌈', name:'Collector',          check:()=>GENS.every(g=>(G.gens[g.id]||0)>=1)},
+  {id:'a23', icon:'🎨', name:'Skinner',            check:()=>G.equippedSkin!=='default'},
+  {id:'a24', icon:'📺', name:'Ad Watcher',         check:()=>G.adsWatched>=10},
+  {id:'a25', icon:'💰', name:'Ad Millionaire',     check:()=>G.adTotalEarned>=1e6},
+];
+
+const EVENTS = [
+  {title:'💀 Brain Emergency!',    desc:'+3x production for 30s!',  dur:30,  mult:3},
+  {title:'📱 Viral Moment',         desc:'+5x production for 20s!',  dur:20,  mult:5},
+  {title:'🧠 Sigma Surge',          desc:'+4x production for 25s!',  dur:25,  mult:4},
+  {title:'⚠️ NPC Migration',        desc:'+2x production for 40s!',  dur:40,  mult:2},
+  {title:'🌀 Skibidi Storm',         desc:'+8x production for 15s!',  dur:15,  mult:8},
+  {title:'🎮 Streamer Raid',         desc:'+6x production for 20s!',  dur:20,  mult:6},
+  {title:'☄️ Brainrot Meteor',       desc:'+10x production for 10s!', dur:10,  mult:10},
+];
+
+const MSGS = [
+  'Your brain has left the chat.','Neurons? I hardly knew em.','Cognitive function: critically low.',
+  '💀 You are beyond saving.','Rizz detected: none.','Skibidi omega sigma activated.',
+  '⚠️ Warning: excessive brainrot.','This is your brain on internet.','Gen Alpha would be proud.',
+  'Your frontal lobe filed for bankruptcy.','Brain.exe has stopped responding.',
+  '📱 Chronically online status: confirmed.','The algorithm has claimed another victim.',
+  'IQ dropping at 47 points/sec.','NPC movement detected nearby.',
+  'Ohio has entered the chat.','Your aura is fully corrupted.',
+];
+
+const TICKERS = [
+  '🧠 BREAKING: Local man loses 47 braincells per second',
+  '⚠️ Scientists confirm brainrot is contagious via WiFi',
+  '📱 TikTok algorithm achieves sentience, chooses cringe',
+  '💀 Area boy watches Skibidi Toilet for 14 hours straight',
+  '🤖 AI trained on brainrot content becomes world leader',
+  '🧍 NPC spotted in the wild, approaching at alarming speed',
+  '🚽 Skibidi energy reaches record levels across the globe',
+  '📺 YouTube Shorts has replaced human consciousness entirely',
+  '⚡ Scientists baffled by man with literally 0 thoughts',
+  '🌀 Internet portal opens, releases 1B memes into atmosphere',
+  '☄️ Brainrot singularity approaching — ETA unknown',
+  '🎮 Twitch streamer achieves perfect sigma grindset, retires at 12',
+  '💊 Experts: spending 16hrs on TikTok is actually fine probably',
+  '🌈 Rainbow brain phenomenon sweeps the nation',
+  '🪐 NASA discovers planet made entirely of cringe content',
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let G = {
+  brainrot:0, totalEarned:0, clicks:0, perSecond:0, perClick:1,
+  prestiges:0, prestigePoints:0, prestigeMultiplier:1, timePlayed:0,
+  gens:{}, upgrades:{}, achievements:{}, equippedSkin:'default',
+  adCooldowns:{}, adsWatched:0, adPassiveIncome:0, adTotalEarned:0,
+  p2w:{}, pshop:{},
+  prestigeHistory:[],
+  eventMult:1,
+};
+
+let buyAmt = 1;
+let activeTab = 'gens';
+let tick = 0;
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function fmt(n){
+  if(n>=1e18)return(n/1e18).toFixed(2)+'Qi';
+  if(n>=1e15)return(n/1e15).toFixed(2)+'Qa';
+  if(n>=1e12)return(n/1e12).toFixed(2)+'T';
+  if(n>=1e9) return(n/1e9).toFixed(2)+'B';
+  if(n>=1e6) return(n/1e6).toFixed(2)+'M';
+  if(n>=1e3) return(n/1e3).toFixed(2)+'K';
+  return Math.floor(n).toLocaleString();
+}
+function fmtTime(s){
+  if(s<60)return Math.floor(s)+'s';
+  if(s<3600)return Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
+  return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m';
+}
+function genOwned(id){return G.gens[id]||0}
+function totalGens(){return Object.values(G.gens).reduce((a,b)=>a+b,0)}
+
+// ═══════════════════════════════════════════
+//  CALC
+// ═══════════════════════════════════════════
+function calcPS(){
+  let genMults={};GENS.forEach(g=>genMults[g.id]=1);
+  let allMult=1;
+  UPGS.forEach(u=>{
+    if(!G.upgrades[u.id])return;
+    if(u.type==='gen')genMults[u.gen]=(genMults[u.gen]||1)*u.mult;
+    if(u.type==='all')allMult*=u.mult;
+  });
+  // Prestige shop all
+  let psAllMult=1;
+  PSHOP.filter(p=>p.type==='all'&&G.pshop[p.id]).forEach(p=>psAllMult*=p.val);
+  // P2W
+  let p2wAllMult=1;
+  P2W.filter(p=>G.p2w[p.id]).forEach(p=>p2wAllMult*=(p.mult_all||1));
+
+  let ps=0;
+  GENS.forEach(g=>{
+    const owned=G.gens[g.id]||0;
+    ps+=owned*g.ps*(genMults[g.id]||1)*allMult*psAllMult*p2wAllMult;
+  });
+  ps*=G.prestigeMultiplier;
+  ps+=G.adPassiveIncome/3600;
+  G.perSecond=ps;
+  return ps;
+}
+
+function calcPC(){
+  let pc=1;
+  UPGS.forEach(u=>{if(!G.upgrades[u.id])return;if(u.type==='click')pc*=u.mult;});
+  // Idle bonus
+  let idlePct=0;
+  UPGS.forEach(u=>{if(!G.upgrades[u.id])return;if(u.type==='idle')idlePct+=u.pct;});
+  // Prestige shop click
+  let psClick=1;
+  PSHOP.filter(p=>p.type==='click'&&G.pshop[p.id]).forEach(p=>psClick*=p.val);
+  // P2W click
+  let p2wClick=1;
+  P2W.filter(p=>G.p2w[p.id]).forEach(p=>p2wClick*=(p.click_mult||1));
+
+  pc=pc*psClick*p2wClick*G.prestigeMultiplier;
+  pc+=G.perSecond*idlePct;
+  G.perClick=Math.max(1,pc);
+  return G.perClick;
+}
+
+// ═══════════════════════════════════════════
+//  PRESTIGE LOGIC
+// ═══════════════════════════════════════════
+function prestigesEarned(){
+  // 1 prestige per 1T of total earned, more as you go higher
+  if(G.totalEarned<1e12)return 0;
+  // Each additional 10T = 1 more prestige point
+  let base=1;
+  let extra=Math.floor(G.totalEarned/1e13);
+  return base+extra;
+}
+
+function doPrestige(){
+  const pEarned=prestigesEarned();
+  if(pEarned<=0)return;
+  if(!confirm(`Prestige ${pEarned}x? You'll get ${pEarned} Prestige Point(s) and lose all brainrot/generators/upgrades. Your multiplier will increase permanently!`))return;
+
+  G.prestigeHistory.push({num:G.prestiges+1,earned:G.totalEarned,pp:pEarned,date:new Date().toLocaleTimeString()});
+  G.prestiges+=pEarned;
+  G.prestigePoints+=pEarned;
+
+  // Keep brainrot if pshop bought
+  let keepBr=0;
+  if(G.pshop['ps2'])keepBr=G.brainrot*0.01;
+
+  // Multiplier: base 1 + 0.5 per prestige + prestige shop bonuses
+  G.prestigeMultiplier=1+G.prestiges*0.5;
+
+  // Reset
+  G.brainrot=keepBr;
+  G.totalEarned=0;
+  G.gens={};
+  G.upgrades={};
+
+  // Free start gens from pshop
+  if(G.pshop['ps1'])G.gens['goblin']=(G.gens['goblin']||0)+10;
+
+  calcPS();calcPC();
+  showMsg('⭐ PRESTIGE x'+pEarned+'! Multiplier: x'+G.prestigeMultiplier.toFixed(1)+' | PP: '+G.prestigePoints);
+  updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  GEN COST
+// ═══════════════════════════════════════════
+function genCost(gen,amt){
+  const owned=G.gens[gen.id]||0;
+  if(amt==='max'){
+    let count=0,total=0;
+    while(true){const c=Math.floor(gen.base*Math.pow(1.15,owned+count));if(total+c>G.brainrot)break;total+=c;count++;if(count>5000)break;}
+    return{cost:total,count};
+  }
+  let total=0;
+  for(let i=0;i<amt;i++)total+=Math.floor(gen.base*Math.pow(1.15,owned+i));
+  return{cost:total,count:amt};
+}
+
+// ═══════════════════════════════════════════
+//  CLICK
+// ═══════════════════════════════════════════
+function handleClick(e){
+  let earned=G.perClick;
+  // Lucky
+  UPGS.forEach(u=>{
+    if(!G.upgrades[u.id]||u.type!=='lucky')return;
+    if(Math.random()<u.chance)earned*=u.mult;
+  });
+  earned*=G.eventMult;
+  G.brainrot+=earned;G.totalEarned+=earned;G.clicks++;
+  const el=document.createElement('div');
+  el.className='float-text';
+  el.textContent='+'+fmt(earned);
+  el.style.left=(e.clientX-20)+'px';
+  el.style.top=(e.clientY-20)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),900);
+  if(G.clicks%53===0)showMsg(MSGS[Math.floor(Math.random()*MSGS.length)]);
+  updateDisplay();
+}
+
+// ═══════════════════════════════════════════
+//  BUY GENERATOR
+// ═══════════════════════════════════════════
+function buyGen(id){
+  const gen=GENS.find(g=>g.id===id);if(!gen)return;
+  const{cost,count}=genCost(gen,buyAmt);
+  if(count===0||G.brainrot<cost)return;
+  G.brainrot-=cost;G.gens[id]=(G.gens[id]||0)+count;
+  calcPS();calcPC();updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  BUY UPGRADE
+// ═══════════════════════════════════════════
+function isUpgUnlocked(u){
+  if(!u.prev)return true;
+  return!!G.upgrades[u.prev];
+}
+function buyUpg(id){
+  const u=UPGS.find(x=>x.id===id);if(!u||G.upgrades[id])return;
+  if(!isUpgUnlocked(u))return;
+  if(G.brainrot<u.cost)return;
+  G.brainrot-=u.cost;G.upgrades[id]=true;
+  calcPS();calcPC();
+  showMsg('✨ '+u.name+' activated!');
+  updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  PRESTIGE SHOP
+// ═══════════════════════════════════════════
+function buyPShop(id){
+  const p=PSHOP.find(x=>x.id===id);if(!p)return;
+  if(G.pshop[id]){showMsg('Already purchased!');return;}
+  if(G.prestigePoints<p.cost){showMsg('Need '+p.cost+' Prestige Points!');return;}
+  G.prestigePoints-=p.cost;
+  G.pshop[id]=true;
+  if(p.type==='all'||p.type==='click'){calcPS();calcPC();}
+  showMsg('⭐ '+p.name+' purchased!');
+  updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  ADS
+// ═══════════════════════════════════════════
+function watchAd(id){
+  const ad=ADS.find(a=>a.id===id);if(!ad)return;
+  const now=Date.now();
+  if(G.adCooldowns[id]&&now<G.adCooldowns[id])return;
+  G.adCooldowns[id]=now+ad.cooldown*1000;
+  const reward=ad.reward();
+  G.brainrot+=reward;G.totalEarned+=reward;
+  G.adsWatched++;
+  G.adPassiveIncome+=ad.passiveIncome;
+  G.adTotalEarned+=reward;
+  calcPS();
+  showMsg('📺 Ad watched! +'+fmt(reward)+' brainrot!');
+  updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  P2W (demo)
+// ═══════════════════════════════════════════
+function buyP2W(id){
+  alert('💳 Demo Mode!\n\nTo enable real payments:\n1. Go to developer.paypal.com\n2. Create an app & get your Client ID\n3. Tell me your Client ID and I\'ll wire it up!\n\nFor now, this purchase is FREE in demo mode 🎉');
+  const p=P2W.find(x=>x.id===id);if(!p)return;
+  G.p2w[id]=true;
+  if(p.unlockSkin)G.equippedSkin=p.unlockSkin;
+  if(p.bonusPP)G.prestigePoints+=p.bonusPP;
+  calcPS();calcPC();
+  showMsg('💳 '+p.name+' activated! (Demo)');
+  updateDisplay();renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  SKIN
+// ═══════════════════════════════════════════
+function equipSkin(id){
+  const s=SKINS.find(x=>x.id===id);if(!s)return;
+  if(s.req&&!s.req()){showMsg('🔒 '+s.reqLabel+' required!');return;}
+  G.equippedSkin=id;
+  const btn=document.getElementById('click-btn');
+  btn.className='click-btn '+s.cls;
+  showMsg('🎨 '+s.name+' skin equipped!');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  DISPLAY
+// ═══════════════════════════════════════════
+function updateDisplay(){
+  document.getElementById('br-display').textContent=fmt(G.brainrot);
+  document.getElementById('br-ps').textContent='+'+fmt(G.perSecond)+'/sec';
+  document.getElementById('br-pc').textContent='+'+fmt(G.perClick)+' per click';
+  document.getElementById('br-total').textContent='Total: '+fmt(G.totalEarned);
+  const adEl=document.getElementById('br-ad-income');
+  if(G.adPassiveIncome>0){adEl.style.display='block';adEl.textContent='💰 Ad income: +'+fmt(G.adPassiveIncome)+'/hr';}
+
+  // Prestige badge
+  const badge=document.getElementById('prestige-badge');
+  if(G.prestiges>0){
+    badge.style.display='inline-block';
+    document.getElementById('prestige-level').textContent=G.prestiges;
+    document.getElementById('prestige-mult').textContent=G.prestigeMultiplier.toFixed(1);
+  }
+  const pEarned=prestigesEarned();
+  const pBtn=document.getElementById('prestige-btn');
+  const pInfo=document.getElementById('multi-prestige-info');
+  if(pEarned>0){
+    pBtn.style.display='inline-block';
+    pBtn.textContent='⭐ PRESTIGE (+'+pEarned+' PP)';
+    pInfo.style.display='block';
+    pInfo.textContent='x'+G.prestigeMultiplier.toFixed(1)+' multiplier per prestige | '+pEarned+' PP this run';
+  } else {
+    pBtn.style.display='none';
+    pInfo.style.display='none';
+  }
+
+  // Stats
+  document.getElementById('s-br').textContent=fmt(G.brainrot);
+  document.getElementById('s-total').textContent=fmt(G.totalEarned);
+  document.getElementById('s-ps').textContent=fmt(G.perSecond)+'/s';
+  document.getElementById('s-pc').textContent=fmt(G.perClick);
+  document.getElementById('s-clicks').textContent=fmt(G.clicks);
+  document.getElementById('s-pres').textContent=G.prestiges;
+  document.getElementById('s-pp').textContent=G.prestigePoints;
+  document.getElementById('s-pmult').textContent='x'+G.prestigeMultiplier.toFixed(1);
+  document.getElementById('s-ads').textContent=G.adsWatched;
+  document.getElementById('s-time').textContent=fmtTime(G.timePlayed);
+  document.getElementById('pp-display').textContent=G.prestigePoints;
+
+  // Ad stats
+  document.getElementById('stat-ads').textContent=G.adsWatched;
+  document.getElementById('stat-ad-income').textContent=fmt(G.adPassiveIncome)+'/hr';
+  document.getElementById('stat-ad-total').textContent=fmt(G.adTotalEarned);
+
+  checkAchievements();
+  updateProgress();
+  updatePrestigeHistory();
+}
+
+// ═══════════════════════════════════════════
+//  RENDER ALL
+// ═══════════════════════════════════════════
+function renderAll(){
+  renderGens();renderUpgs();renderSkins();renderAds();renderP2W();renderPShop();
+}
+
+function renderGens(){
+  const list=document.getElementById('gen-list');list.innerHTML='';
+  GENS.forEach((gen,i)=>{
+    // Lock: requires previous gen to be owned at least 1
+    const locked=i>0&&(G.gens[GENS[i-1].id]||0)<1;
+    const{cost,count}=genCost(gen,buyAmt);
+    const canAfford=!locked&&G.brainrot>=cost&&count>0;
+    const label=buyAmt==='max'?(count>0?'x'+count:'MAX'):'x'+buyAmt;
+    const el=document.createElement('div');
+    el.className='shop-item '+(locked?'locked':canAfford?'can-afford':'cannot-afford');
+    el.onclick=()=>buyGen(gen.id);
+    el.innerHTML=locked
+      ?`<div class="item-icon">🔒</div><div class="item-info"><div class="item-name" style="color:var(--muted)">???</div><div class="item-desc">Buy ${GENS[i-1].name} first</div></div>`
+      :`<div class="item-icon">${gen.icon}</div><div class="item-info"><div class="item-name">${gen.name}</div><div class="item-desc">${gen.desc}</div><div class="item-cost">🧠 ${fmt(cost)} <span style="color:var(--muted);font-size:.65rem">${label}</span></div></div><div class="item-owned">${G.gens[gen.id]||0}</div>`;
+    list.appendChild(el);
+  });
+}
+
+function renderUpgs(){
+  const list=document.getElementById('upg-list');list.innerHTML='';
+  let shown=0;
+  UPGS.forEach((u,idx)=>{
+    if(G.upgrades[u.id])return; // purchased — hide
+    const unlocked=isUpgUnlocked(u);
+    const canAfford=unlocked&&G.brainrot>=u.cost;
+    const el=document.createElement('div');
+    if(!unlocked){
+      // Show as locked (shows the lock but visible)
+      el.className='upgrade-item locked-upg';
+      el.innerHTML=`<div class="upg-icon">🔒</div><div class="item-info"><div class="upg-name" style="color:var(--muted)">???</div><div class="upg-desc">Buy "${UPGS.find(x=>x.id===u.prev)?.name||'previous upgrade'}" first</div></div><div class="lock-icon">🔒</div>`;
+    } else {
+      el.className='upgrade-item '+(canAfford?'can-afford':'cannot-afford');
+      el.onclick=()=>buyUpg(u.id);
+      el.innerHTML=`<div class="upg-icon">${u.icon}</div><div class="item-info"><div class="upg-name">${u.name}</div><div class="upg-desc">${u.desc}</div></div><div class="upg-cost">🧠 ${fmt(u.cost)}</div>`;
+    }
+    list.appendChild(el);
+    shown++;
+  });
+  if(shown===0)list.innerHTML='<div style="color:var(--muted);text-align:center;padding:20px;font-size:.8rem">🎉 All upgrades purchased!</div>';
+}
+
+function renderSkins(){
+  const grid=document.getElementById('skin-grid');grid.innerHTML='';
+  SKINS.forEach(s=>{
+    const unlocked=!s.req||s.req();
+    const active=G.equippedSkin===s.id;
+    const el=document.createElement('div');
+    el.className='skin-card'+(active?' active-skin':'')+(unlocked?'':' locked-skin');
+    el.onclick=()=>equipSkin(s.id);
+    el.innerHTML=`
+      ${active?'<div class="skin-owned-badge">ACTIVE</div>':''}
+      <div class="skin-preview">${s.icon}</div>
+      <div class="skin-name">${s.name}</div>
+      <div class="skin-req" style="color:${unlocked?'var(--c5)':'var(--muted)'}">${unlocked?'✅ Unlocked':'🔒 '+s.reqLabel}</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function renderAds(){
+  const list=document.getElementById('ad-list');list.innerHTML='';
+  const now=Date.now();
+  ADS.forEach(ad=>{
+    const cd=G.adCooldowns[ad.id]||0;
+    const remaining=Math.max(0,Math.ceil((cd-now)/1000));
+    const ready=remaining===0;
+    const el=document.createElement('div');
+    el.style.cssText='background:rgba(255,170,0,.08);border:1px solid rgba(255,170,0,.3);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px';
+    el.innerHTML=`
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:.85rem;color:#ffaa00">${ad.name}</div>
+        <div style="font-size:.68rem;color:var(--muted)">${ad.desc} · +${fmt(ad.passiveIncome)}/hr passive</div>
+      </div>
+      <div style="text-align:center">
+        <button class="ad-btn" ${ready?'':'disabled'} onclick="watchAd('${ad.id}')">${ready?'▶ WATCH':'⏳ '+fmtTime(remaining)}</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+function renderP2W(){
+  const list=document.getElementById('p2w-list');list.innerHTML='';
+  P2W.forEach(p=>{
+    const owned=G.p2w[p.id];
+    const el=document.createElement('div');
+    el.className='p2w-item';
+    el.innerHTML=`
+      <div class="p2w-info">
+        <div class="p2w-name">${p.name}</div>
+        <div class="p2w-desc">${p.desc}</div>
+        <div class="p2w-price">${p.price}</div>
+      </div>
+      ${owned
+        ?'<div class="p2w-owned-badge">✅ OWNED</div>'
+        :`<button class="paypal-btn" onclick="buyP2W('${p.id}')">💳 Buy</button>`
+      }
+    `;
+    list.appendChild(el);
+  });
+}
+
+function renderPShop(){
+  const list=document.getElementById('pshop-list');list.innerHTML='';
+  PSHOP.forEach(p=>{
+    const owned=G.pshop[p.id];
+    const canAfford=G.prestigePoints>=p.cost;
+    const el=document.createElement('div');
+    el.className='pshop-item '+(owned?'purchased-pshop':canAfford?'':'cannot-afford-prestige');
+    if(!owned)el.onclick=()=>buyPShop(p.id);
+    el.innerHTML=`
+      <div class="pshop-icon">${p.icon}</div>
+      <div class="item-info">
+        <div class="pshop-name">${p.name}</div>
+        <div class="pshop-desc">${p.desc}</div>
+      </div>
+      <div class="pshop-cost">${owned?'<span style="color:var(--c5)">✅ OWNED</span>':p.cost+' PP'}</div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  ACHIEVEMENTS
+// ═══════════════════════════════════════════
+function renderAchs(){
+  const grid=document.getElementById('ach-grid');grid.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const el=document.createElement('div');
+    el.className='achievement'+(G.achievements[a.id]?' unlocked':'');
+    el.id='ach-'+a.id;el.title=a.name;
+    el.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div>`;
+    grid.appendChild(el);
+  });
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(G.achievements[a.id])return;
+    if(a.check()){
+      G.achievements[a.id]=true;
+      const el=document.getElementById('ach-'+a.id);
+      if(el)el.classList.add('unlocked');
+      showToast('🏆 '+a.name);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  MILESTONES
+// ═══════════════════════════════════════════
+const MILESTONES=[
+  {label:'1K Brainrot',   target:1e3},
+  {label:'1M Brainrot',   target:1e6},
+  {label:'1B Brainrot',   target:1e9},
+  {label:'1T Brainrot',   target:1e12},
+  {label:'1Qa Brainrot',  target:1e15},
+  {label:'100 Clicks',    target:100,  key:'clicks'},
+  {label:'1K Clicks',     target:1e3,  key:'clicks'},
+  {label:'10K Clicks',    target:1e4,  key:'clicks'},
+  {label:'100K Clicks',   target:1e5,  key:'clicks'},
+  {label:'100 Gens',      target:100,  key:'gens'},
+  {label:'1K Gens',       target:1000, key:'gens'},
+  {label:'10 Prestiges',  target:10,   key:'prestiges'},
+];
+function updateProgress(){
+  const sec=document.getElementById('prog-section');sec.innerHTML='';
+  MILESTONES.forEach(m=>{
+    let val=m.key==='clicks'?G.clicks:m.key==='gens'?totalGens():m.key==='prestiges'?G.prestiges:G.totalEarned;
+    const pct=Math.min(100,(val/m.target)*100);
+    const col=pct>=100?'var(--c5)':pct>50?'var(--c2)':'var(--c1)';
+    sec.innerHTML+=`<div class="prog-label"><span>${m.label}</span><span>${pct.toFixed(0)}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>`;
+  });
+}
+
+function updatePrestigeHistory(){
+  const el=document.getElementById('prestige-history');
+  if(G.prestigeHistory.length===0){el.textContent='No prestiges yet.';return;}
+  el.innerHTML=G.prestigeHistory.slice(-5).reverse().map(h=>`<div style="margin-bottom:3px">⭐ Prestige #${h.num} — ${fmt(h.earned)} earned — +${h.pp}PP — ${h.date}</div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════
+function switchTab(tab){
+  activeTab=tab;
+  const tabs=['gens','upgs','skins','ads','p2w','pshop'];
+  tabs.forEach(t=>{document.getElementById('tab-'+t).style.display=t===tab?'block':'none';});
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===tab));
+}
+function setBuy(n){
+  buyAmt=n;
+  document.querySelectorAll('.buy-btn').forEach((b,i)=>b.classList.toggle('active',[1,10,100,'max'][i]===n));
+  renderGens();
+}
+
+// ═══════════════════════════════════════════
+//  MESSAGES
+// ═══════════════════════════════════════════
+function showMsg(m){
+  const el=document.getElementById('msg');el.textContent=m;
+  el.style.animation='none';void el.offsetWidth;el.style.animation='msgPop .3s ease';
+}
+function showToast(m){
+  const el=document.getElementById('toast');el.textContent=m;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ═══════════════════════════════════════════
+//  EVENTS
+// ═══════════════════════════════════════════
+let eventTimeout=null;
+function triggerEvent(){
+  if(eventTimeout)return;
+  const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  G.eventMult=ev.mult;
+  const popup=document.createElement('div');
+  popup.className='event-popup';
+  popup.innerHTML=`<div class="ev-title">${ev.title}</div><div class="ev-desc">${ev.desc}</div><div style="font-size:.6rem;color:var(--muted);margin-top:4px">Lasts ${ev.dur}s · click to dismiss</div>`;
+  popup.onclick=()=>dismiss(popup);
+  document.body.appendChild(popup);
+  eventTimeout=setTimeout(()=>{G.eventMult=1;dismiss(popup);eventTimeout=null;},ev.dur*1000);
+}
+function dismiss(el){if(!el.parentNode)return;el.classList.add('slide-out');setTimeout(()=>el.remove(),300);}
+
+// ═══════════════════════════════════════════
+//  TICKER
+// ═══════════════════════════════════════════
+function refreshTicker(){
+  const shuffled=[...TICKERS].sort(()=>Math.random()-.5);
+  document.getElementById('ticker').textContent=shuffled.join('  ·  ');
+}
+refreshTicker();setInterval(refreshTicker,50000);
+
+// ═══════════════════════════════════════════
+//  SAVE / LOAD
+// ═══════════════════════════════════════════
+function saveGame(){try{localStorage.setItem('brc2',JSON.stringify(G));showMsg('💾 Saved!');}catch(e){}}
+function loadGame(){
+  try{
+    const s=localStorage.getItem('brc2');
+    if(s){Object.assign(G,JSON.parse(s));calcPS();calcPC();showMsg('✅ Loaded!');}
+  }catch(e){}
+}
+function exportSave(){
+  const s=btoa(JSON.stringify(G));
+  prompt('Copy this save code:',s);
+}
+function importSave(){
+  const s=prompt('Paste your save code:');
+  if(!s)return;
+  try{Object.assign(G,JSON.parse(atob(s)));calcPS();calcPC();saveGame();showMsg('✅ Imported!');updateDisplay();renderAll();}
+  catch(e){showMsg('❌ Invalid save code!');}
+}
+function confirmReset(){
+  if(confirm('Hard reset? Deletes ALL progress including prestiges!')){{localStorage.removeItem('brc2');location.reload();}}
+}
+
+// ═══════════════════════════════════════════
+//  GAME LOOP
+// ═══════════════════════════════════════════
+function gameLoop(){
+  const ps=calcPS();
+  const earned=(ps/20)*G.eventMult;
+  G.brainrot+=earned;G.totalEarned+=earned;
+  G.timePlayed+=0.05;
+  tick++;
+  if(tick%5===0){updateDisplay();}
+  if(tick%10===0){renderGens();}
+  if(tick%60===0){renderUpgs();renderSkins();renderAds();renderPShop();}
+  if(tick%200===0){saveGame();}
+  if(tick%2000===0&&Math.random()<.35){triggerEvent();}
+  if(tick%700===0){showMsg(MSGS[Math.floor(Math.random()*MSGS.length)]);}
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+loadGame();
+// Apply skin
+const activeSkin=SKINS.find(s=>s.id===G.equippedSkin)||SKINS[0];
+document.getElementById('click-btn').className='click-btn '+activeSkin.cls;
+renderAchs();
+renderAll();
+updateDisplay();
+setInterval(gameLoop,50);
+
+// ═══════════════════════════════════════════
+//  MUSIC PLAYER
+// ═══════════════════════════════════════════
+const GENRES = [
+  {
+    id:'br_phonk', icon:'🇧🇷', name:'Brazilian Phonk',
+    color:'#ff3300',
+    tracks:[
+      {title:'MONTAGEM ORBITAL',  src:'https://www.bensound.com/bensound-music/bensound-dance.mp3'},
+      {title:'BAILE FUNK PHONK',  src:'https://www.bensound.com/bensound-music/bensound-extremeaction.mp3'},
+      {title:'TAMBORZÃO SIGMA',   src:'https://www.bensound.com/bensound-music/bensound-epic.mp3'},
+    ]
+  },
+  {
+    id:'brainrot_phonk', icon:'🧠', name:'Brainrot Phonk',
+    color:'#ff00ff',
+    tracks:[
+      {title:'SKIBIDI DRIFT',      src:'https://www.bensound.com/bensound-music/bensound-house.mp3'},
+      {title:'OHIO PHONK MODE',    src:'https://www.bensound.com/bensound-music/bensound-dubstep.mp3'},
+      {title:'NPC OVERDRIVE',      src:'https://www.bensound.com/bensound-music/bensound-moose.mp3'},
+    ]
+  },
+  {
+    id:'beats', icon:'🥁', name:'Just Beats',
+    color:'#00ffff',
+    tracks:[
+      {title:'LATE NIGHT LOOP',   src:'https://www.bensound.com/bensound-music/bensound-creativeminds.mp3'},
+      {title:'TRAP GRID',          src:'https://www.bensound.com/bensound-music/bensound-dreams.mp3'},
+      {title:'808 SESSION',        src:'https://www.bensound.com/bensound-music/bensound-memories.mp3'},
+    ]
+  },
+  {
+    id:'chill', icon:'🌙', name:'Chill',
+    color:'#0099ff',
+    tracks:[
+      {title:'LOFI DESCENT',       src:'https://www.bensound.com/bensound-music/bensound-slowmotion.mp3'},
+      {title:'MIDNIGHT FLOAT',     src:'https://www.bensound.com/bensound-music/bensound-relaxingfrom.mp3'},
+      {title:'CLOUD NINE',         src:'https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3'},
+    ]
+  },
+  {
+    id:'pop', icon:'🌟', name:'Pop',
+    color:'#ffcc00',
+    tracks:[
+      {title:'VIRAL HIT',          src:'https://www.bensound.com/bensound-music/bensound-happyrock.mp3'},
+      {title:'SUGAR RUSH',         src:'https://www.bensound.com/bensound-music/bensound-ukulele.mp3'},
+      {title:'TOP OF THE CHARTS',  src:'https://www.bensound.com/bensound-music/bensound-sunny.mp3'},
+    ]
+  },
+  {
+    id:'country', icon:'🤠', name:'Country',
+    color:'#aa6600',
+    tracks:[
+      {title:'DUSTY ROAD',         src:'https://www.bensound.com/bensound-music/bensound-countryboy.mp3'},
+      {title:'HONKY TONK BRAIN',   src:'https://www.bensound.com/bensound-music/bensound-tenderness.mp3'},
+      {title:'SOUTHERN DRIP',      src:'https://www.bensound.com/bensound-music/bensound-littleidea.mp3'},
+    ]
+  },
+];
+
+let mpState = {
+  visible: false,
+  pickerVisible: false,
+  playing: false,
+  muted: false,
+  volume: 0.7,
+  genreIdx: -1,
+  trackIdx: 0,
+};
+let mpAudio = null;
+let mpProgressInterval = null;
+
+function initAudio(src) {
+  if (mpAudio) { mpAudio.pause(); clearInterval(mpProgressInterval); }
+  mpAudio = new Audio(src);
+  mpAudio.volume = mpState.muted ? 0 : mpState.volume;
+  mpAudio.crossOrigin = 'anonymous';
+  mpAudio.addEventListener('ended', () => nextTrack());
+  mpAudio.addEventListener('error', () => {
+    document.getElementById('mp-track-name').textContent = '⚠️ Unavailable – try next';
+  });
+  mpProgressInterval = setInterval(updateMpProgress, 500);
+}
+
+function updateMpProgress() {
+  if (!mpAudio || !mpAudio.duration) return;
+  const pct = (mpAudio.currentTime / mpAudio.duration) * 100;
+  document.getElementById('mp-progress').style.width = pct + '%';
+}
+
+function toggleMusicPlayer() {
+  mpState.visible = !mpState.visible;
+  document.getElementById('music-player').classList.toggle('hidden', !mpState.visible);
+  if (mpState.visible && mpState.genreIdx === -1) openGenrePicker();
+}
+
+function openGenrePicker() {
+  mpState.pickerVisible = !mpState.pickerVisible;
+  document.getElementById('mp-genre-picker').classList.toggle('visible', mpState.pickerVisible);
+}
+
+function selectGenre(idx) {
+  mpState.genreIdx = idx;
+  mpState.trackIdx = 0;
+  mpState.pickerVisible = false;
+  document.getElementById('mp-genre-picker').classList.remove('visible');
+  loadTrack();
+  if (!mpState.playing) togglePlay();
+  renderGenreGrid();
+}
+
+function loadTrack() {
+  if (mpState.genreIdx < 0) return;
+  const genre = GENRES[mpState.genreIdx];
+  const track = genre.tracks[mpState.trackIdx];
+  initAudio(track.src);
+  document.getElementById('mp-track-name').textContent = track.title;
+  document.getElementById('mp-genre-name').textContent = genre.icon + ' ' + genre.name;
+  document.getElementById('mp-art').textContent = genre.icon;
+  document.getElementById('mp-art').style.borderColor = genre.color;
+  document.getElementById('mp-art').style.boxShadow = '0 0 12px ' + genre.color;
+  if (mpState.playing) { mpAudio.play().catch(()=>{}); }
+}
+
+function togglePlay() {
+  if (mpState.genreIdx < 0) { openGenrePicker(); return; }
+  mpState.playing = !mpState.playing;
+  const btn = document.getElementById('mp-play-btn');
+  const art = document.getElementById('mp-art');
+  if (mpState.playing) {
+    mpAudio.play().catch(()=>{});
+    btn.textContent = '⏸';
+    art.classList.add('playing');
+  } else {
+    mpAudio.pause();
+    btn.textContent = '▶';
+    art.classList.remove('playing');
+  }
+}
+
+function nextTrack() {
+  if (mpState.genreIdx < 0) return;
+  const genre = GENRES[mpState.genreIdx];
+  mpState.trackIdx = (mpState.trackIdx + 1) % genre.tracks.length;
+  loadTrack();
+}
+
+function prevTrack() {
+  if (mpState.genreIdx < 0) return;
+  const genre = GENRES[mpState.genreIdx];
+  mpState.trackIdx = (mpState.trackIdx - 1 + genre.tracks.length) % genre.tracks.length;
+  loadTrack();
+}
+
+function setVol(v) {
+  mpState.volume = v / 100;
+  if (mpAudio) mpAudio.volume = mpState.muted ? 0 : mpState.volume;
+}
+
+function toggleMute() {
+  mpState.muted = !mpState.muted;
+  if (mpAudio) mpAudio.volume = mpState.muted ? 0 : mpState.volume;
+  document.querySelector('.mp-vol-icon').textContent = mpState.muted ? '🔇' : '🔊';
+}
+
+function seekTrack(e) {
+  if (!mpAudio || !mpAudio.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  mpAudio.currentTime = pct * mpAudio.duration;
+}
+
+function renderGenreGrid() {
+  const grid = document.getElementById('mp-genre-grid');
+  grid.innerHTML = '';
+  GENRES.forEach((g, i) => {
+    const el = document.createElement('div');
+    el.className = 'mp-genre-card' + (mpState.genreIdx === i ? ' active-genre' : '');
+    el.onclick = () => selectGenre(i);
+    el.style.borderColor = mpState.genreIdx === i ? g.color : '';
+    el.innerHTML = '<div class="mp-genre-icon">' + g.icon + '</div><div class="mp-genre-name">' + g.name + '</div>';
+    grid.appendChild(el);
+  });
+}
+
+renderGenreGrid();
+
+// Close genre picker on outside click
+document.addEventListener('click', (e) => {
+  const picker = document.getElementById('mp-genre-picker');
+  const toggleBtn = document.getElementById('mp-toggle');
+  const player = document.getElementById('music-player');
+  if (mpState.pickerVisible &&
+      !picker.contains(e.target) &&
+      !player.contains(e.target) &&
+      !toggleBtn.contains(e.target)) {
+    mpState.pickerVisible = false;
+    picker.classList.remove('visible');
+  }
+});
+
+</script>
+</body>
+</html>
